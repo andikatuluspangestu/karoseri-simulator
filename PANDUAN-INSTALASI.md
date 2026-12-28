@@ -72,7 +72,22 @@ Selama komputer yang menjalankan studio dan perangkat lain berada di jaringan Wi
 
 Desain yang disimpan tetap tersimpan di browser masing-masing perangkat, tidak berpindah antar perangkat.
 
-## 6. Mengatasi masalah
+## 6. Deploy ke Netlify
+
+Studio ini sepenuhnya statis (tanpa server dan database), jadi bisa dipasang di Netlify langsung dari repo GitHub.
+
+1. Di Netlify pilih **Add new site**, lalu **Import an existing project**.
+2. Hubungkan GitHub dan pilih repo proyek ini.
+3. Biarkan pengaturan build apa adanya. Berkas `netlify.toml` di repo sudah mengisi perintah build (`npm run build`), folder hasil (`.next`), dan versi Node (22).
+4. Tekan **Deploy**. Setelah itu setiap `git push` ke cabang `main` akan ter-deploy ulang otomatis.
+
+Yang perlu diingat:
+
+- Situs bisa dibuka siapa saja yang tahu alamatnya.
+- Desain tersimpan tetap di browser masing-masing pengunjung, tidak dibagi antar perangkat.
+- Bila build di Netlify gagal pada tahap adaptor Next.js, catat pesan galatnya. Jalan keluar yang pasti adalah mengubah proyek ke ekspor statis (`output: 'export'` di `next.config.ts`) dengan folder hasil `out`.
+
+## 7. Mengatasi masalah
 
 | Gejala | Penyebab | Cara mengatasi |
 |---|---|---|
@@ -84,12 +99,12 @@ Desain yang disimpan tetap tersimpan di browser masing-masing perangkat, tidak b
 | Halaman tidak bisa dibuka dari HP | Beda jaringan, atau firewall memblokir | Pastikan satu Wi-Fi, lalu izinkan Node.js di Windows Firewall untuk jaringan pribadi. |
 | Tulisan di box memakai huruf yang berbeda sesaat setelah dibuka | Huruf belum selesai dimuat | Normal. Tulisan digambar ulang otomatis begitu huruf siap. |
 
-## 7. Memperbarui ke versi baru
+## 8. Memperbarui ke versi baru
 
 1. Simpan dulu desain penting dengan mengunduh lembar PNG-nya. Desain tersimpan di browser tidak hilang saat kode diganti, selama alamat dan port-nya sama.
 2. Ganti isi folder dengan isi zip yang baru, kecuali folder `node_modules`.
 3. Jalankan `npm install`, lalu `npm run build` bila memakai mode produksi.
 
-## 8. Menghapus
+## 9. Menghapus
 
 Hapus folder `studio-warna-truk`. Studio tidak memasang apa pun di luar folder itu. Desain tersimpan bisa dibersihkan lewat pengaturan data situs untuk `localhost` di browser.

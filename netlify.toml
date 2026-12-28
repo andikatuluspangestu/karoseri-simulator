@@ -1,0 +1,10 @@
+# Pengaturan deploy Netlify untuk Studio Warna Truk.
+# Adaptor Next.js dipasang otomatis oleh Netlify, jadi tidak perlu didaftarkan di sini.
+
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  # Next.js 16 butuh Node.js 20.9 atau lebih baru.
+  NODE_VERSION = "22"
