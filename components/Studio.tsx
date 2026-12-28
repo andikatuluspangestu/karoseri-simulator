@@ -83,6 +83,7 @@ export default function Studio() {
   const [status, setStatus] = useState<{ text: string; error: boolean }>({ text: '', error: false });
   const [saved, setSaved] = useState<SavedDesign[]>([]);
   const [savedError, setSavedError] = useState<string | null>(null);
+  const [hostBadge, setHostBadge] = useState(false);
 
   const say = (text: string, error = false) => setStatus({ text, error });
   const fontFamily = display.style.fontFamily;
@@ -141,6 +142,26 @@ export default function Studio() {
   useEffect(() => {
     if (stage === 'siap') sceneRef.current?.setItemDrag(current.id === 'tulisan');
   }, [current.id, stage]);
+
+  // Sebagian hosting (misalnya Netlify) menempelkan lencana di pojok kanan bawah layar.
+  // Bila lencana itu ada, footer diberi ruang supaya catatan dan nama developer tidak tertutup.
+  useEffect(() => {
+    const check = () => {
+      const found = document.getElementById('nl-badge-frame') !== null;
+      if (found) setHostBadge(true);
+      return found;
+    };
+    if (check()) return;
+    const observer = new MutationObserver(() => {
+      if (check()) observer.disconnect();
+    });
+    observer.observe(document.body, { childList: true });
+    const timer = window.setTimeout(() => observer.disconnect(), 15000);
+    return () => {
+      observer.disconnect();
+      window.clearTimeout(timer);
+    };
+  }, []);
 
   useEffect(() => {
     const { list, error } = readSaved();
@@ -289,7 +310,7 @@ export default function Studio() {
   const unit = unitSummary(design);
 
   return (
-    <div className="shell">
+    <div className={`shell${hostBadge ? ' has-badge' : ''}`}>
       <header className="brand">
         <h1>Studio Warna Truk</h1>
       </header>
@@ -587,6 +608,7 @@ export default function Studio() {
 
       <footer className="colophon">
         <p>Warna di layar hanya pendekatan. Cocokkan dengan kartu warna cat sebelum produksi.</p>
+        <p className="credit">Dikembangkan oleh Andika Tulus Pangestu</p>
       </footer>
     </div>
   );
