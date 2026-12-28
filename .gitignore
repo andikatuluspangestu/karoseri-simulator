@@ -1,0 +1,10 @@
+node_modules
+.next
+next-env.d.ts
+*.tsbuildinfo
+
+# Konfigurasi lokal alat bantu, berisi jalur khusus komputer ini
+.claude/
+
+# Bundel hasil ekspor
+*.zip

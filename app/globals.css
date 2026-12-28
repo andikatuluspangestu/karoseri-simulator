@@ -1,0 +1,337 @@
+/* Arah: showroom gelap. Panggung hitam arang supaya warna cat menjadi pusat perhatian,
+   panel solid di sisi kanan, satu aksen oranye yang diambil dari reflektor truk. */
+:root {
+  --stage: #0d0e10;        /* harus sama dengan STAGE_COLOR di lib/scene.ts */
+  --surface: #17181b;
+  --raised: #212327;
+  --line: #33363b;
+  --line-strong: #6e727a;  /* tepi kolom isian, kontras 3:1 terhadap panel */
+  --text: #f2f0ea;
+  --muted: #a8aaae;
+  --accent: #f08a1c;
+  --accent-hover: #ffa23d;
+  --accent-ink: #1c1204;
+  --danger: #ff8f85;
+  --radius: 6px;
+  --panel: 420px;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { scroll-padding-top: calc(max(54svh, 320px) + 12px); }
+
+body {
+  margin: 0;
+  background: var(--stage);
+  color: var(--text);
+  font: 15px/1.5 var(--font-body), "Segoe UI", system-ui, sans-serif;
+}
+
+h1, h2, h3, .btn, .step-tab, .sub strong, .stage-status {
+  font-family: var(--font-display), Bahnschrift, "Arial Narrow", sans-serif;
+}
+h1, h2, h3, p, ul, ol { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+
+button, label[for], label.part, label.pattern,
+input[type="radio"], input[type="color"], input[type="range"], input[type="file"] { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+h2:focus { outline: none; }
+
+/* ---------- Kerangka ---------- */
+
+.shell { min-height: 100dvh; display: flex; flex-direction: column; }
+
+.brand { padding: 12px 16px 10px; }
+.brand h1 { font-size: 20px; font-weight: 700; letter-spacing: 0.01em; }
+
+.main { flex: 1; min-width: 0; }
+
+.colophon {
+  padding: 14px 16px 22px;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* ---------- Panggung 3D ---------- */
+
+.stage {
+  position: sticky; top: 0; z-index: 2;
+  display: grid; grid-template-rows: minmax(0, 1fr) auto;
+  height: 54svh; min-height: 320px;
+  background: var(--stage);
+  border-bottom: 1px solid var(--line);
+}
+.stage-view { position: relative; min-height: 0; overflow: hidden; }
+.stage-view canvas {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  display: block;
+  cursor: grab;
+  touch-action: none;
+}
+.stage-view canvas:active { cursor: grabbing; }
+.stage-view canvas:focus-visible { outline-offset: -4px; }
+
+.stage-hint {
+  position: absolute; left: 16px; right: 16px; bottom: 6px;
+  color: var(--muted); font-size: 13px;
+  pointer-events: none;
+}
+.stage-status {
+  position: absolute; inset: 0;
+  display: grid; place-items: center;
+  padding: 24px; text-align: center;
+  background: var(--stage);
+  font-size: 18px; font-weight: 600;
+}
+.stage-status.is-error { color: var(--danger); }
+
+/* Di layar sempit tombol sudut pandang satu baris dan bisa digeser, supaya truk tetap dapat ruang. */
+.views { display: flex; gap: 6px; padding: 8px 12px 10px; overflow-x: auto; scrollbar-width: none; }
+.views .btn { flex: none; }
+
+/* ---------- Tombol ---------- */
+
+.btn {
+  min-height: 44px; padding: 0 16px;
+  border: 1px solid var(--line-strong); border-radius: var(--radius);
+  background: transparent; color: var(--text);
+  font-size: 16px; font-weight: 600; letter-spacing: 0.01em;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+.btn:hover:not(:disabled) { background: var(--raised); border-color: var(--text); }
+.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn:disabled { opacity: 0.45; }
+/* Aturan hover ikut ditulis ulang supaya tombol aktif tetap terbaca saat kursor masih di atasnya. */
+.btn[aria-pressed="true"],
+.btn[aria-pressed="true"]:hover:not(:disabled) { background: var(--text); border-color: var(--text); color: var(--stage); }
+.btn[aria-pressed="true"]::before { content: "✓ "; }
+.btn-small { padding: 0 12px; font-size: 15px; }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn-primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+
+/* ---------- Panel langkah ---------- */
+
+.panel { background: var(--surface); }
+
+.steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-bottom: 1px solid var(--line); }
+.step-tab {
+  display: flex; align-items: center; gap: 6px;
+  width: 100%; min-height: 52px; padding: 0 8px;
+  border: 0; border-bottom: 3px solid transparent;
+  background: transparent; color: var(--muted);
+  font-size: 15px; font-weight: 600; text-align: left; white-space: nowrap;
+  transition: color 120ms ease, background-color 120ms ease;
+}
+.step-tab:hover { color: var(--text); background: var(--raised); }
+.step-tab:active { background: var(--line); }
+.step-tab:focus-visible { outline-offset: -3px; }
+.step-tab[aria-current="step"] { color: var(--text); border-bottom-color: var(--accent); font-weight: 700; }
+.step-no { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.step-tab[aria-current="step"] .step-no { color: var(--accent); }
+
+.panel-body { padding: 20px 20px 8px; }
+/* Isi langkah masuk dengan geser pendek supaya pergantian langkah terasa, bukan sekadar berkedip. */
+.step { animation: step-in 180ms ease-out; }
+@keyframes step-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+.step h2 { font-size: 24px; font-weight: 700; line-height: 1.2; }
+.step h3 { font-size: 17px; font-weight: 600; margin: 22px 0 8px; }
+.lead { color: var(--muted); margin: 4px 0 18px; }
+
+.panel-foot { padding: 8px 20px 20px; }
+.pager { display: flex; justify-content: space-between; gap: 8px; }
+.status { min-height: 22px; margin-bottom: 10px; color: var(--muted); font-size: 14px; }
+.status.is-error, .error { color: var(--danger); }
+.error { font-size: 14px; margin: 6px 0 12px; }
+.note { color: var(--muted); font-size: 14px; }
+
+/* ---------- Kolom isian ---------- */
+
+.row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.row-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.field { display: grid; gap: 4px; margin-bottom: 14px; min-width: 0; }
+.field label, legend, .sub { font-size: 14px; color: var(--muted); }
+
+input[type="text"] {
+  width: 100%; min-height: 44px; padding: 0 12px;
+  border: 1px solid var(--line-strong); border-radius: var(--radius);
+  background: var(--stage); color: var(--text);
+  font: 16px var(--font-body), "Segoe UI", system-ui, sans-serif;
+}
+input[type="text"]:hover { border-color: var(--text); }
+input[type="text"][aria-invalid="true"] { border: 2px solid var(--danger); }
+input[type="color"] {
+  width: 100%; height: 44px; padding: 3px;
+  border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--stage);
+}
+input[type="range"] { width: 100%; height: 44px; accent-color: var(--accent); }
+input[type="file"] { width: 100%; min-height: 44px; font: 14px var(--font-body), sans-serif; color: var(--muted); }
+input[type="file"]::file-selector-button {
+  min-height: 40px; margin-right: 10px; padding: 0 12px;
+  border: 1px solid var(--line-strong); border-radius: var(--radius);
+  background: transparent; color: var(--text);
+  font: 600 15px var(--font-display), sans-serif; cursor: pointer;
+}
+input[type="radio"], input[type="checkbox"] { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); flex: none; cursor: pointer; }
+
+fieldset { margin: 0 0 16px; padding: 0; border: 0; min-width: 0; }
+legend { padding: 0; margin-bottom: 6px; }
+
+/* ---------- Keping cat: motif yang berulang di daftar bagian, palet, dan ringkasan ---------- */
+
+.part, .summary li {
+  display: flex; align-items: center; gap: 10px;
+  min-height: 44px; padding: 4px 10px;
+  border: 1px solid transparent; border-radius: var(--radius);
+}
+.part:hover { background: var(--raised); }
+.part:has(input:checked) { background: var(--raised); border-color: var(--text); }
+.part:has(input:checked) .part-name { font-weight: 600; }
+.part:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.part input:focus-visible, .pattern input:focus-visible { outline: none; }
+.part-chip {
+  width: 44px; height: 26px; flex: none;
+  border: 1px solid rgba(242, 240, 234, 0.35); border-radius: 3px;
+}
+.part-name { flex: 1; min-width: 0; }
+.part-hex { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.summary { border-top: 1px solid var(--line); }
+.summary li { padding: 4px 0; border-radius: 0; border-bottom: 1px solid var(--line); }
+
+.sub { margin-bottom: 8px; }
+.sub strong { color: var(--text); font-size: 16px; }
+
+.palette { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+.chip {
+  display: grid; gap: 4px; padding: 4px 4px 6px;
+  border: 1px solid var(--line); border-radius: var(--radius);
+  background: transparent; color: var(--text);
+  font: 14px var(--font-body), sans-serif; text-align: left;
+}
+.chip:hover { border-color: var(--text); background: var(--raised); }
+.chip:active { transform: translateY(1px); }
+.chip-color {
+  display: grid; place-items: center;
+  height: 40px; border-radius: 3px;
+  border: 1px solid rgba(242, 240, 234, 0.2);
+  font-size: 18px; line-height: 1;
+}
+.chip[aria-pressed="true"] { border: 2px solid var(--text); padding: 3px 3px 5px; font-weight: 600; }
+
+.custom { align-items: end; }
+.custom .field { margin-bottom: 0; }
+.picker { margin-bottom: 8px; }
+
+/* ---------- Unit: kabin, ban, aksesori ---------- */
+
+.options { display: grid; gap: 6px; }
+.option, .check {
+  display: flex; align-items: center; gap: 10px;
+  min-height: 48px; padding: 6px 12px;
+  border: 1px solid var(--line); border-radius: var(--radius);
+  cursor: pointer;
+}
+.option:hover, .check:hover { border-color: var(--text); background: var(--raised); }
+.option:has(input:checked) { border: 2px solid var(--text); padding: 5px 11px; }
+.option:has(input:checked) .option-name { font-weight: 600; }
+.option:has(input:focus-visible), .check:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.option input:focus-visible, .check input:focus-visible { outline: none; }
+.option-text { display: grid; }
+.option-text small { color: var(--muted); font-size: 13px; }
+
+.checks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.checks legend, .options legend { grid-column: 1 / -1; }
+.check { min-height: 44px; padding: 4px 10px; font-size: 14px; line-height: 1.25; }
+.check:has(input:checked) { background: var(--raised); border-color: var(--line-strong); }
+.check small { display: block; color: var(--muted); font-size: 12px; }
+.check.is-disabled { cursor: not-allowed; color: var(--muted); }
+.check.is-disabled:hover { border-color: var(--line); background: transparent; }
+.check.is-disabled input { cursor: not-allowed; }
+.options .check { margin-top: 2px; }
+
+/* ---------- Motif ---------- */
+
+.patterns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.patterns legend { grid-column: 1 / -1; }
+.pattern {
+  display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 6px 8px;
+  min-height: 52px; padding: 8px 10px;
+  border: 1px solid var(--line); border-radius: var(--radius);
+  font-size: 14px;
+}
+.pattern:hover { border-color: var(--text); background: var(--raised); }
+.pattern:has(input:checked) { border: 2px solid var(--text); padding: 7px 9px; font-weight: 600; }
+.pattern:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* Pratinjau pola digambar di kanvas dengan warna box dan warna motif yang sedang dipilih. */
+.swatch {
+  grid-column: 1 / -1; order: -1;
+  width: 100%; height: auto; aspect-ratio: 164 / 60;
+  border: 1px solid rgba(242, 240, 234, 0.35); border-radius: 3px;
+}
+
+.unit { margin: 0; border-top: 1px solid var(--line); }
+.unit div { display: flex; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.unit dt { flex: none; width: 96px; color: var(--muted); }
+.unit dd { margin: 0; min-width: 0; }
+
+.logo-info { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; font-size: 14px; }
+.logo-info span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+
+.saved { display: grid; gap: 6px; }
+.saved li {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--line); border-radius: var(--radius);
+}
+.saved-chips { display: flex; gap: 2px; flex: none; }
+.saved-chips span { width: 12px; height: 26px; border: 1px solid rgba(242, 240, 234, 0.3); }
+.saved-name { flex: 1; min-width: 120px; overflow-wrap: anywhere; }
+.saved-name small { display: block; color: var(--muted); font-size: 13px; }
+
+/* ---------- Layar lebar: panggung memenuhi layar, panel menempel di kanan ---------- */
+
+@media (min-width: 960px) {
+  html { scroll-padding-top: 0; }
+  .shell { position: relative; display: block; height: 100dvh; overflow: hidden; }
+  .brand { position: absolute; top: 20px; left: 28px; z-index: 3; padding: 0; pointer-events: none; }
+  .brand h1 { font-size: 24px; }
+  .main {
+    display: grid; grid-template-columns: minmax(0, 1fr) var(--panel);
+    grid-template-rows: minmax(0, 1fr);
+    height: 100%;
+  }
+  .stage { position: relative; height: auto; min-height: 0; border-bottom: 0; }
+  .stage-hint { top: 56px; left: 28px; bottom: auto; }
+  .views { flex-wrap: wrap; overflow: visible; padding: 10px 28px 22px; }
+  .panel {
+    display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
+    min-height: 0; padding-bottom: 56px;
+    border-left: 1px solid var(--line);
+  }
+  .panel-body { overflow-y: auto; padding: 24px 24px 8px; }
+  .panel-foot { padding: 10px 24px 14px; border-top: 1px solid var(--line); }
+  .colophon {
+    position: absolute; right: 0; bottom: 0;
+    display: flex; align-items: center;
+    width: var(--panel); height: 56px; padding: 0 24px;
+    border-left: 1px solid var(--line);
+    font-size: 12.5px; line-height: 1.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
