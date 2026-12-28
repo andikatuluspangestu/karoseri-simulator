@@ -78,14 +78,16 @@ Studio ini sepenuhnya statis (tanpa server dan database), jadi bisa dipasang di 
 
 1. Di Netlify pilih **Add new site**, lalu **Import an existing project**.
 2. Hubungkan GitHub dan pilih repo proyek ini.
-3. Biarkan pengaturan build apa adanya. Berkas `netlify.toml` di repo sudah mengisi perintah build (`npm run build`), folder hasil (`.next`), dan versi Node (22).
+3. Biarkan pengaturan build apa adanya. Berkas `netlify.toml` di repo sudah mengisi perintah build (`npm run build`), folder hasil (`out`), dan versi Node (22).
 4. Tekan **Deploy**. Setelah itu setiap `git push` ke cabang `main` akan ter-deploy ulang otomatis.
+
+Cara kerjanya: Netlify mengisi variabel `NETLIFY` saat build. `next.config.ts` membaca variabel itu dan membangun situs sebagai ekspor statis ke folder `out`, yang lalu disajikan apa adanya. Di komputer sendiri variabel itu tidak ada, jadi `npm run build` dan `npm run start` tetap bekerja seperti biasa.
 
 Yang perlu diingat:
 
 - Situs bisa dibuka siapa saja yang tahu alamatnya.
 - Desain tersimpan tetap di browser masing-masing pengunjung, tidak dibagi antar perangkat.
-- Bila build di Netlify gagal pada tahap adaptor Next.js, catat pesan galatnya. Jalan keluar yang pasti adalah mengubah proyek ke ekspor statis (`output: 'export'` di `next.config.ts`) dengan folder hasil `out`.
+- Bila halaman depan menampilkan "Page not found", periksa di pengaturan build Netlify bahwa folder hasil adalah `out`, bukan `.next`.
 
 ## 7. Mengatasi masalah
 
